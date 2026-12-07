@@ -31,7 +31,6 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthNotifier>();
-    final theme = Theme.of(context);
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -42,63 +41,68 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Form(
                 key: _form,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: CircleAvatar(
-                        radius: 29,
-                        child: Icon(Icons.auto_stories_outlined, size: 28),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    Text(
-                      'ReadTrack',
-                      style: theme.textTheme.displaySmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'A home for your reading life.',
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 24),
-                    ..._fields(),
-                    if (auth.error case final error?)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 12),
-                        child: Text(
-                          error,
-                          style: TextStyle(color: theme.colorScheme.error),
-                        ),
-                      ),
-                    const SizedBox(height: 20),
-                    FilledButton(
-                      onPressed: auth.busy ? null : _submit,
-                      child: auth.busy
-                          ? const SizedBox.square(
-                              dimension: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Sign in'),
-                    ),
-                    OutlinedButton(
-                      onPressed: auth.busy
-                          ? null
-                          : () async {
-                              await context.read<AuthNotifier>().signInDemo();
-                            },
-                      child: const Text('Use demo account'),
-                    ),
-                  ],
-                ),
+                child: _content(context, auth),
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _content(BuildContext context, AuthNotifier auth) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: CircleAvatar(
+            radius: 29,
+            child: Icon(Icons.auto_stories_outlined, size: 28),
+          ),
+        ),
+        const SizedBox(height: 20),
+        Text(
+          'ReadTrack',
+          style: theme.textTheme.displaySmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'A home for your reading life.',
+          style: theme.textTheme.titleMedium,
+        ),
+        const SizedBox(height: 24),
+        ..._fields(),
+        if (auth.error case final error?)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Text(
+              error,
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
+          ),
+        const SizedBox(height: 20),
+        FilledButton(
+          onPressed: auth.busy ? null : _submit,
+          child: auth.busy
+              ? const SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Text('Sign in'),
+        ),
+        OutlinedButton(
+          onPressed: auth.busy
+              ? null
+              : () async {
+                  await context.read<AuthNotifier>().signInDemo();
+                },
+          child: const Text('Use demo account'),
+        ),
+      ],
     );
   }
 

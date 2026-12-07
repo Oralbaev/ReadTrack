@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../providers/settings_notifier.dart';
+
 Future<String?> showSettingsValueDialog(
   BuildContext context, {
   required String title,
@@ -7,8 +9,23 @@ Future<String?> showSettingsValueDialog(
   bool number = false,
 }) => showDialog<String>(
   context: context,
+  useRootNavigator: false,
   builder: (_) => _SettingsValueDialog(title, value, number),
 );
+
+Future<void> editReadingGoal(
+  BuildContext context,
+  SettingsNotifier notifier,
+) async {
+  final input = await showSettingsValueDialog(
+    context,
+    title: 'Annual reading goal',
+    value: '${notifier.settings.annualGoal}',
+    number: true,
+  );
+  final goal = int.tryParse(input ?? '');
+  if (context.mounted && goal != null) await notifier.setGoal(goal);
+}
 
 class _SettingsValueDialog extends StatefulWidget {
   const _SettingsValueDialog(this.title, this.value, this.number);

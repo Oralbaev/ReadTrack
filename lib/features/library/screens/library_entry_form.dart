@@ -67,6 +67,7 @@ class _LibraryEntryFormState extends State<LibraryEntryForm> {
         : (_date.isAfter(now) ? now : _date);
     final date = await showDatePicker(
       context: context,
+      useRootNavigator: false,
       initialDate: initial,
       firstDate: minimum,
       lastDate: now,
@@ -82,6 +83,7 @@ class _LibraryEntryFormState extends State<LibraryEntryForm> {
     _confirming = true;
     final discard = await showDialog<bool>(
       context: context,
+      useRootNavigator: false,
       builder: (context) => AlertDialog(
         title: const Text('Discard changes?'),
         content: const Text('Your unsaved changes will be lost.'),

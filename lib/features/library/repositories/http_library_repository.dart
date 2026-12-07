@@ -11,7 +11,7 @@ class HttpLibraryRepository implements LibraryRepository {
   final Uri? baseUrl;
   static const _resource = 'libraryEntries';
 
-  Uri _uri({String? id, String? userId}) {
+  Uri _uri({String? id}) {
     final base = baseUrl;
     if (base == null) throw const ConfigurationException();
     return base.replace(
@@ -20,7 +20,6 @@ class HttpLibraryRepository implements LibraryRepository {
         _resource,
         ?id,
       ],
-      queryParameters: userId == null ? null : {'userId': userId},
     );
   }
 
@@ -36,7 +35,7 @@ class HttpLibraryRepository implements LibraryRepository {
 
   @override
   Future<List<LibraryEntry>> getAll(String userId) async {
-    final raw = await _api.get(_uri(userId: userId), authorized: true);
+    final raw = await _api.get(_uri(), authorized: true);
     if (raw is! List) throw BadResponseException(_resource, 'root');
     return raw.map(_parse).where((entry) => entry.userId == userId).toList();
   }

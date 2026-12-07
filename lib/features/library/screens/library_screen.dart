@@ -16,29 +16,23 @@ class LibraryScreen extends StatelessWidget {
 
   Future<void> _edit(BuildContext context, [LibraryEntry? entry]) async {
     final library = context.read<LibraryNotifier>();
-    try {
-      final current = entry == null ? null : await library.getById(entry.id);
-      if (!context.mounted) return;
-      final saved = await Navigator.pushNamed<LibraryEntry>(
-        context,
-        Routes.entry,
-        arguments: current,
-      );
-      if (context.mounted && saved != null) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Book saved.')));
-      }
-    } on ApiException catch (error) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(error.message)));
-      }
+    final current = entry == null ? null : await library.getById(entry.id);
+    if (!context.mounted || (entry != null && current == null)) return;
+    final saved = await Navigator.pushNamed<LibraryEntry>(
+      context,
+      Routes.entry,
+      arguments: current,
+    );
+    if (context.mounted && saved != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Book saved.')));
     }
   }
 
   Future<void> _confirmDelete(BuildContext context, LibraryEntry entry) async {
     final confirmed = await showDialog<bool>(
       context: context,
+      useRootNavigator: false,
       builder: (context) => AlertDialog(
         title: const Text('Remove book?'),
         content: Text('Remove “${entry.title}” from My Library?'),
@@ -101,22 +95,20 @@ class LibraryScreen extends StatelessWidget {
               ),
             )
           else
-            SliverPadding(
+            AdaptiveResults(
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
-              sliver: AdaptiveResults(
-                count: entries.length,
-                item: (context, index) {
-                  final entry = entries[index];
-                  return _EntryCard(
-                    entry: entry,
-                    offline: library.error is NoConnectionException,
-                    edit: library.busy ? null : () => _edit(context, entry),
-                    remove: library.busy
-                        ? null
-                        : () => _confirmDelete(context, entry),
-                  );
-                },
-              ),
+              count: entries.length,
+              item: (context, index) {
+                final entry = entries[index];
+                return _EntryCard(
+                  entry: entry,
+                  offline: library.error is NoConnectionException,
+                  edit: library.busy ? null : () => _edit(context, entry),
+                  remove: library.busy
+                      ? null
+                      : () => _confirmDelete(context, entry),
+                );
+              },
             ),
         ],
       ),

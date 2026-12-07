@@ -16,6 +16,8 @@ sealed class ApiException implements Exception {
       'The request failed (HTTP $statusCode).',
     BadResponseException() => 'The server returned unexpected data.',
     ConfigurationException() => 'The collection service is not configured.',
+    StorageException() =>
+      'Could not access saved data on this device. Please retry.',
   };
 }
 
@@ -50,6 +52,10 @@ final class BadResponseException extends ApiException {
 
   final String resource;
   final String? field;
+}
+
+final class StorageException extends ApiException {
+  const StorageException();
 }
 
 final class ConfigurationException extends ApiException {

@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/widgets/load_state.dart';
+import '../../catalogue/models/book.dart';
+import '../../statistics/models/reading_statistics.dart';
+import '../models/library_book_details.dart';
 import '../models/library_entry.dart';
 import '../repositories/library_repository.dart';
 
@@ -26,7 +29,11 @@ class LibraryNotifier extends ChangeNotifier {
   LibrarySort sort = LibrarySort.recentlyAdded;
   bool busy = false;
   bool _disposed = false;
-  bool initialized = false;
+  ReadingStatistics get statistics =>
+      ReadingStatistics.fromEntries(entries, DateTime.now().year);
+
+  LibraryBookDetails detailsFor(Book book) =>
+      LibraryBookDetails.join(book, entries);
 
   List<LibraryEntry> get visibleEntries =>
       entries
@@ -62,7 +69,6 @@ class LibraryNotifier extends ChangeNotifier {
     _notify();
     try {
       entries = List.unmodifiable(await _repository.getAll(userId));
-      initialized = true;
       _setState();
     } on ApiException catch (exception) {
       error = exception;
@@ -73,7 +79,8 @@ class LibraryNotifier extends ChangeNotifier {
     }
   }
 
-  Future<LibraryEntry> getById(String id) => _repository.getById(id);
+  Future<LibraryEntry?> getById(String id) =>
+      _mutate(() => _repository.getById(id));
 
   Future<LibraryEntry?> save(LibraryEntry entry) => _mutate(() async {
     if (entry.id.isEmpty &&

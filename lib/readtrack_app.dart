@@ -20,6 +20,7 @@ import 'features/library/screens/library_screen.dart';
 import 'features/settings/providers/settings_notifier.dart';
 import 'features/settings/screens/about_screen.dart';
 import 'features/settings/screens/settings_screen.dart';
+import 'features/statistics/screens/statistics_screen.dart';
 
 class ReadTrackApp extends StatefulWidget {
   const ReadTrackApp({
@@ -94,9 +95,6 @@ class _AuthGate extends StatelessWidget {
     }
     final session = auth.session;
     if (session == null) return const LoginScreen();
-    final defaultFilter = context.select(
-      (SettingsNotifier notifier) => notifier.settings.defaultFilter,
-    );
     return MultiProvider(
       key: ValueKey(session.userId),
       providers: [
@@ -108,11 +106,11 @@ class _AuthGate extends StatelessWidget {
           },
         ),
         ChangeNotifierProvider(
-          create: (_) {
+          create: (context) {
             final notifier = LibraryNotifier(
               library,
               session.userId,
-              filter: defaultFilter,
+              filter: context.read<SettingsNotifier>().settings.defaultFilter,
             );
             unawaited(notifier.refresh());
             return notifier;
@@ -176,7 +174,7 @@ class _HomeScreenState extends State<_HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const titles = ['Discover', 'My Library', 'Settings'];
+    const titles = ['Discover', 'My Library', 'Statistics', 'Settings'];
     return Scaffold(
       appBar: AppBar(
         title: _index == 0
@@ -192,10 +190,11 @@ class _HomeScreenState extends State<_HomeScreen> {
       body: SafeArea(
         child: IndexedStack(
           index: _index,
-          children: const [
-            CatalogueScreen(),
-            LibraryScreen(),
-            SettingsScreen(),
+          children: [
+            const CatalogueScreen(),
+            const LibraryScreen(),
+            StatisticsScreen(openCatalogue: () => setState(() => _index = 0)),
+            const SettingsScreen(),
           ],
         ),
       ),
@@ -212,6 +211,11 @@ class _HomeScreenState extends State<_HomeScreen> {
             icon: Icon(Icons.bookmarks_outlined),
             selectedIcon: Icon(Icons.bookmarks),
             label: 'My Library',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.insights_outlined),
+            selectedIcon: Icon(Icons.insights),
+            label: 'Statistics',
           ),
           NavigationDestination(
             icon: Icon(Icons.settings_outlined),

@@ -12,7 +12,13 @@ class AboutScreen extends StatefulWidget {
 }
 
 class _AboutScreenState extends State<AboutScreen> {
-  late final _info = PackageInfo.fromPlatform();
+  late final Future<PackageInfo> _info;
+
+  @override
+  void initState() {
+    super.initState();
+    _info = PackageInfo.fromPlatform();
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(

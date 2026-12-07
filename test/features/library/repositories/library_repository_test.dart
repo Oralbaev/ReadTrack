@@ -30,6 +30,27 @@ void main() {
     );
   });
 
+  test('failed and concurrent demo writes preserve the collection', () async {
+    var reject = true;
+    final repository = FakeLibraryRepository(
+      write: (_) async {
+        if (reject) throw Exception('disk full');
+      },
+    );
+    await expectLater(
+      repository.create(sampleEntry(id: '')),
+      throwsA(isA<StorageException>()),
+    );
+    expect(await repository.getAll('demo-reader'), isEmpty);
+    reject = false;
+    final saved = await Future.wait([
+      repository.create(sampleEntry(id: '', title: 'First')),
+      repository.create(sampleEntry(id: '', title: 'Second')),
+    ]);
+    expect(saved.map((entry) => entry.id).toSet(), hasLength(2));
+    expect(await repository.getAll('demo-reader'), hasLength(2));
+  });
+
   test(
     'HTTP library uses each REST method and maps returned records',
     () async {
@@ -41,7 +62,8 @@ void main() {
           final entry = sampleEntry().toJson();
           expect(request.url.path, startsWith('/api/v1/libraryEntries'));
           if (request.method == 'DELETE') return http.Response('', 204);
-          if (request.url.queryParameters.containsKey('userId')) {
+          if (request.method == 'GET' &&
+              request.url.path.endsWith('/libraryEntries')) {
             return http.Response(jsonEncode([entry]), 200);
           }
           if (request.method == 'POST') {

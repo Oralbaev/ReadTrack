@@ -1,6 +1,7 @@
-import 'dart:typed_data';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -23,6 +24,10 @@ import 'readtrack_app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    final text = await rootBundle.loadString('assets/fonts/Roboto-LICENSE.txt');
+    yield LicenseEntryWithLineBreaks(['Roboto'], text);
+  });
   const secureStore = FlutterSecureStore(FlutterSecureStorage());
   final preferences = SharedPreferencesAsync();
   final settingsRepository = SettingsRepository(preferences);
@@ -54,14 +59,29 @@ Future<void> main() async {
         )
       : HttpLibraryRepository(api, Env.collectionBase);
 
+  final preferencesNotifier = SettingsNotifier(
+    settings,
+    settingsRepository.save,
+    photo: photo,
+  );
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    try {
+      final recovered = await ImagePicker().retrieveLostData();
+      final selected = recovered.files?.firstOrNull;
+      if (selected != null) {
+        await preferencesNotifier.setPhoto(await selected.readAsBytes());
+      }
+      if (recovered.exception case final error?) {
+        debugPrint('Profile photo recovery failed: ${error.code}');
+      }
+    } on Exception catch (error) {
+      debugPrint('Could not recover profile photo: ${error.runtimeType}');
+    }
+  }
   runApp(
     ReadTrackApp(
       auth: auth,
-      settings: SettingsNotifier(
-        settings,
-        settingsRepository.save,
-        photo: photo,
-      ),
+      settings: preferencesNotifier,
       books: books,
       library: library,
       onDispose: api?.close,

@@ -59,6 +59,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (status.isPermanentlyDenied) {
       final open = await showDialog<bool>(
         context: context,
+        useRootNavigator: false,
         builder: (context) => AlertDialog(
           title: const Text('Camera permission'),
           content: const Text(
@@ -98,6 +99,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _signOut() async {
     final confirmed = await showDialog<bool>(
       context: context,
+      useRootNavigator: false,
       builder: (context) => AlertDialog(
         title: const Text('Sign out?'),
         actions: [
@@ -120,57 +122,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final notifier = context.watch<SettingsNotifier>();
-    final settings = notifier.settings;
     final auth = context.watch<AuthNotifier>();
-    final photo = notifier.photo;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              children: [
-                CircleAvatar(
-                  radius: 38,
-                  foregroundImage: photo == null ? null : MemoryImage(photo),
-                  child: const Icon(Icons.person_outline, size: 36),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  settings.displayName,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                Text(auth.session?.email ?? ''),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  children: [
-                    TextButton(
-                      onPressed: _picking || notifier.busy
-                          ? null
-                          : () => _updatePhoto(ImageSource.gallery),
-                      child: const Text('Choose photo'),
-                    ),
-                    if (!kIsWeb)
-                      TextButton(
-                        onPressed: _picking || notifier.busy
-                            ? null
-                            : () => _updatePhoto(ImageSource.camera),
-                        child: const Text('Take photo'),
-                      ),
-                    if (photo != null)
-                      TextButton(
-                        onPressed: notifier.busy
-                            ? null
-                            : () => notifier.setPhoto(null),
-                        child: const Text('Remove photo'),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
+        _profileCard(notifier, auth.session?.email ?? ''),
         ..._preferences(notifier),
         if (notifier.error case final error?) ListTile(title: Text(error)),
         if (auth.error case final error?) ListTile(title: Text(error)),
@@ -185,6 +141,55 @@ class _SettingsScreenState extends State<SettingsScreen> {
           onTap: auth.busy ? null : _signOut,
         ),
       ],
+    );
+  }
+
+  Widget _profileCard(SettingsNotifier notifier, String email) {
+    final photo = notifier.photo;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            CircleAvatar(
+              radius: 38,
+              foregroundImage: photo == null ? null : MemoryImage(photo),
+              child: const Icon(Icons.person_outline, size: 36),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              notifier.settings.displayName,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            Text(email),
+            Wrap(
+              alignment: WrapAlignment.center,
+              children: [
+                TextButton(
+                  onPressed: _picking || notifier.busy
+                      ? null
+                      : () => _updatePhoto(ImageSource.gallery),
+                  child: const Text('Choose photo'),
+                ),
+                if (!kIsWeb)
+                  TextButton(
+                    onPressed: _picking || notifier.busy
+                        ? null
+                        : () => _updatePhoto(ImageSource.camera),
+                    child: const Text('Take photo'),
+                  ),
+                if (photo != null)
+                  TextButton(
+                    onPressed: notifier.busy
+                        ? null
+                        : () => notifier.setPhoto(null),
+                    child: const Text('Remove photo'),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -223,6 +228,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
         ],
       ),
+    ),
+    ListTile(
+      leading: const Icon(Icons.flag_outlined),
+      title: const Text('Annual reading goal'),
+      subtitle: Text('${notifier.settings.annualGoal} books'),
+      onTap: notifier.busy ? null : () => editReadingGoal(context, notifier),
     ),
     ListTile(
       leading: const Icon(Icons.filter_list),

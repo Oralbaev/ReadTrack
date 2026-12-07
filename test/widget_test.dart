@@ -154,6 +154,33 @@ void main() {
     expect(await repository.getAll('demo-reader'), isEmpty);
   });
 
+  testWidgets('statistics shows current reading and saves a new goal', (
+    tester,
+  ) async {
+    final library = FakeLibraryRepository();
+    await library.create(sampleEntry(id: ''));
+    await start(tester, library: library);
+    await tester.tap(find.text('Statistics').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Currently reading'), findsOneWidget);
+    expect(find.textContaining('of 12 books'), findsOneWidget);
+    await tester.tap(find.text('Edit goal'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), '24');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('of 24 books'), findsOneWidget);
+  });
+
+  testWidgets('empty statistics can navigate to Discover', (tester) async {
+    await start(tester);
+    await tester.tap(find.text('Statistics').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Browse catalogue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Find your next read'), findsOneWidget);
+  });
+
   testWidgets('settings switches dark theme', (tester) async {
     await start(tester);
     await tester.tap(find.text('Settings').last);
@@ -173,7 +200,7 @@ void main() {
     'catalogue adapts to wide and narrow layouts with enlarged text',
     (tester) async {
       tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(900, 720);
+      tester.view.physicalSize = const Size(600, 720);
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);
@@ -181,6 +208,9 @@ void main() {
       await start(tester);
       expect(find.byKey(const ValueKey('results-grid')), findsOneWidget);
       expect(tester.takeException(), isNull);
+      tester.view.physicalSize = const Size(599, 720);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('results-grid')), findsNothing);
       tester.view.physicalSize = const Size(360, 640);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('results-grid')), findsNothing);
