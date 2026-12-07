@@ -21,8 +21,11 @@ class FakeLibraryRepository implements LibraryRepository {
     if (entries != null) return entries;
     final raw = await read?.call();
     try {
-      final loaded = raw == null ? <LibraryEntry>[] :
-        array<Json>({'entries': jsonDecode(raw)}, 'entries').map(LibraryEntry.fromJson).toList();
+      final loaded = raw == null
+          ? <LibraryEntry>[]
+          : array<Json>({
+              'entries': jsonDecode(raw),
+            }, 'entries').map(LibraryEntry.fromJson).toList();
       return _entries ??= loaded;
     } on FormatException catch (error) {
       throw BadResponseException('demo library', error.message);
@@ -30,17 +33,21 @@ class FakeLibraryRepository implements LibraryRepository {
   }
 
   Future<void> _save(List<LibraryEntry> entries) async {
-    await write?.call(jsonEncode(entries.map((entry) => entry.toJson()).toList()));
+    await write?.call(
+      jsonEncode(entries.map((entry) => entry.toJson()).toList()),
+    );
     _entries = entries;
   }
 
   @override
   Future<List<LibraryEntry>> getAll(String userId) async =>
-    (await _load()).where((entry) => entry.userId == userId).toList();
+      (await _load()).where((entry) => entry.userId == userId).toList();
 
   @override
   Future<LibraryEntry> getById(String id) async => (await _load()).firstWhere(
-    (entry) => entry.id == id, orElse: () => throw const NotFoundException());
+    (entry) => entry.id == id,
+    orElse: () => throw const NotFoundException(),
+  );
 
   @override
   Future<LibraryEntry> create(LibraryEntry entry) async {

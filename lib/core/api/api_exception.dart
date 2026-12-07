@@ -8,9 +8,12 @@ sealed class ApiException implements Exception {
   String get message => switch (this) {
     UnauthorizedException() => 'Your session expired. Sign in again.',
     NotFoundException() => 'This item no longer exists.',
-    NoConnectionException() => 'Unable to connect. Check your connection and retry.',
-    ServerException(:final statusCode) => 'Server error (HTTP $statusCode). Please retry.',
-    ClientException(:final statusCode) => 'The request failed (HTTP $statusCode).',
+    NoConnectionException() =>
+      'Unable to connect. Check your connection and retry.',
+    ServerException(:final statusCode) =>
+      'Server error (HTTP $statusCode). Please retry.',
+    ClientException(:final statusCode) =>
+      'The request failed (HTTP $statusCode).',
     BadResponseException() => 'The server returned unexpected data.',
     ConfigurationException() => 'The collection service is not configured.',
   };
@@ -40,7 +43,9 @@ final class ClientException extends ApiException {
 
 final class BadResponseException extends ApiException {
   BadResponseException(this.resource, [this.field]) {
-    if (kDebugMode) log('Invalid response: $resource, field: $field', name: 'api');
+    if (kDebugMode) {
+      log('Invalid response: $resource, field: $field', name: 'api');
+    }
   }
 
   final String resource;

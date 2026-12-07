@@ -11,7 +11,8 @@ class Book {
     this.totalPages,
     this.coverUrl,
     Iterable<String> subjects = const [],
-  }) : authors = List.unmodifiable(authors), subjects = List.unmodifiable(subjects);
+  }) : authors = List.unmodifiable(authors),
+       subjects = List.unmodifiable(subjects);
 
   final String id;
   final String title;
@@ -44,8 +45,13 @@ class Book {
     return Book(
       id: requiredField<String>(json, 'key').split('/').last,
       title: field<String>(json, 'title') ?? 'Untitled',
-      authors: List.generate(names.length > keys.length ? names.length : keys.length,
-        (i) => Author(i < keys.length ? keys[i] : '', i < names.length ? names[i] : null)),
+      authors: List.generate(
+        names.length > keys.length ? names.length : keys.length,
+        (i) => Author(
+          i < keys.length ? keys[i] : '',
+          i < names.length ? names[i] : null,
+        ),
+      ),
       year: integer(json, 'first_publish_year'),
       totalPages: _positive(integer(json, 'number_of_pages_median')),
       coverUrl: _cover(integer(json, 'cover_i')),
@@ -61,31 +67,43 @@ class Book {
       _ => throw const FormatException('description'),
     };
     final authors = array<Json>(json, 'authors').map(Author.fromWork).toList();
-    final names = {for (final author in summary.authors) author.id: author.name};
+    final names = {
+      for (final author in summary.authors) author.id: author.name,
+    };
     final covers = array<num>(json, 'covers');
     final publication = field<String>(json, 'first_publish_date');
     final year = RegExp(r'\b\d{4}\b').firstMatch(publication ?? '')?.group(0);
     return Book(
       id: field<String>(json, 'key')?.split('/').last ?? summary.id,
       title: field<String>(json, 'title') ?? summary.title,
-      authors: authors.isEmpty ? summary.authors :
-        authors.map((author) => Author(author.id, names[author.id])),
+      authors: authors.isEmpty
+          ? summary.authors
+          : authors.map((author) => Author(author.id, names[author.id])),
       description: description,
       year: summary.year ?? int.tryParse(year ?? ''),
       totalPages: summary.totalPages,
-      coverUrl: (covers.isEmpty ? null : _cover(covers.first.toInt())) ?? summary.coverUrl,
+      coverUrl:
+          (covers.isEmpty ? null : _cover(covers.first.toInt())) ??
+          summary.coverUrl,
       subjects: array<String>(json, 'subjects'),
     );
   }
 
-  static int? _positive(int? value) => value != null && value > 0 ? value : null;
+  static int? _positive(int? value) =>
+      value != null && value > 0 ? value : null;
 
-  static String? _cover(int? id) => _positive(id) == null ? null :
-      'https://covers.openlibrary.org/b/id/$id-M.jpg?default=false';
+  static String? _cover(int? id) => _positive(id) == null
+      ? null
+      : 'https://covers.openlibrary.org/b/id/$id-M.jpg?default=false';
 
   Json toJson() => {
-    'id': id, 'title': title, 'authors': authors.map((a) => a.toJson()).toList(),
-    'description': description, 'year': year, 'totalPages': totalPages,
-    'coverUrl': coverUrl, 'subjects': subjects,
+    'id': id,
+    'title': title,
+    'authors': authors.map((a) => a.toJson()).toList(),
+    'description': description,
+    'year': year,
+    'totalPages': totalPages,
+    'coverUrl': coverUrl,
+    'subjects': subjects,
   };
 }

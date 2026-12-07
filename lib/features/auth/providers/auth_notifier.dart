@@ -27,13 +27,18 @@ class AuthNotifier extends ChangeNotifier {
     }
   }
 
-  Future<void> signIn(String email, String password) async {
+  Future<void> signIn(String email, String password) =>
+      _signIn(() => _repository.signIn(email, password));
+
+  Future<void> signInDemo() => _signIn(_repository.signInDemo);
+
+  Future<void> _signIn(Future<UserSession?> Function() attempt) async {
     if (busy) return;
     busy = true;
     error = null;
     _notify();
     try {
-      session = await _repository.signIn(email, password);
+      session = await attempt();
       if (session == null) error = 'Check your email and password.';
     } on Exception catch (exception) {
       log('Could not save session', name: 'auth', error: exception);

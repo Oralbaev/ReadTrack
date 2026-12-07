@@ -15,7 +15,8 @@ Future<String?> readText(String name) async {
 
 Future<void> writeText(String name, String data) async {
   final file = await _file(name);
-  final temporary = await File('${file.path}.tmp').writeAsString(data, flush: true);
+  final temporary = await File('${file.path}.tmp')
+      .writeAsString(data, flush: true);
   await temporary.rename(file.path);
 }
 
@@ -25,7 +26,9 @@ Future<Uint8List?> readPhoto(String path) async {
 }
 
 Future<String> writePhoto(Uint8List data) async {
-  final file = await _file('profile-${DateTime.now().microsecondsSinceEpoch}.jpg');
+  final file = await _file(
+    'profile-${DateTime.now().microsecondsSinceEpoch}.jpg',
+  );
   await file.writeAsBytes(data, flush: true);
   return file.path;
 }

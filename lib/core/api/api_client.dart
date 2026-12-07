@@ -11,11 +11,24 @@ import 'json_fields.dart';
 import 'socket_error.dart';
 
 class ApiClient {
-  ApiClient(this._client, this._store, {
+  ApiClient(
+    this._client,
+    this._store, {
     this.protectedOrigin,
     this.onUnauthorized,
     this.timeout = const Duration(seconds: 10),
   });
+
+  factory ApiClient.production(
+    SecureStore store, {
+    String? protectedOrigin,
+    Future<void> Function()? onUnauthorized,
+  }) => ApiClient(
+    http.Client(),
+    store,
+    protectedOrigin: protectedOrigin,
+    onUnauthorized: onUnauthorized,
+  );
 
   final http.Client _client;
   final SecureStore _store;
@@ -24,17 +37,23 @@ class ApiClient {
   final Duration timeout;
 
   Future<Object?> get(Uri uri, {bool authorized = false}) =>
-    _send('GET', uri, authorized: authorized);
+      _send('GET', uri, authorized: authorized);
   Future<Object?> post(Uri uri, Json body, {bool authorized = false}) =>
-    _send('POST', uri, body: body, authorized: authorized);
+      _send('POST', uri, body: body, authorized: authorized);
   Future<Object?> put(Uri uri, Json body, {bool authorized = false}) =>
-    _send('PUT', uri, body: body, authorized: authorized);
+      _send('PUT', uri, body: body, authorized: authorized);
   Future<void> delete(Uri uri, {bool authorized = false}) async {
     await _send('DELETE', uri, authorized: authorized);
   }
 
-  Future<Object?> _send(String method, Uri uri, {Json? body, required bool authorized}) async {
-    if (uri.scheme != 'https' || (authorized && uri.origin != protectedOrigin)) {
+  Future<Object?> _send(
+    String method,
+    Uri uri, {
+    Json? body,
+    required bool authorized,
+  }) async {
+    if (uri.scheme != 'https' ||
+        (authorized && uri.origin != protectedOrigin)) {
       throw const ConfigurationException();
     }
     final timer = Stopwatch()..start();
@@ -52,8 +71,10 @@ class ApiClient {
         request.headers['Content-Type'] = 'application/json';
         request.body = jsonEncode(body);
       }
-      final response = await _client.send(request)
-          .then(http.Response.fromStream).timeout(timeout);
+      final response = await _client
+          .send(request)
+          .then(http.Response.fromStream)
+          .timeout(timeout);
       status = response.statusCode;
       if (status == 401) {
         if (authorized && token != null && token == await _store.readToken()) {
@@ -63,7 +84,8 @@ class ApiClient {
       }
       if (status == 404) throw const NotFoundException();
       if (status >= 500) throw ServerException(status);
-      if (status < 200 || status >= 300 ||
+      if (status < 200 ||
+          status >= 300 ||
           (method == 'POST' && status != 201)) {
         throw ClientException(status);
       }
@@ -79,7 +101,10 @@ class ApiClient {
       throw BadResponseException(uri.path);
     } finally {
       if (kDebugMode) {
-        log('$method ${uri.path} ${status ?? '-'} ${timer.elapsedMilliseconds}ms', name: 'api');
+        log(
+          '$method ${uri.path} ${status ?? '-'} ${timer.elapsedMilliseconds}ms',
+          name: 'api',
+        );
       }
     }
   }

@@ -6,7 +6,10 @@ import '../models/library_entry.dart';
 import '../repositories/library_repository.dart';
 
 enum LibrarySort {
-  recentlyAdded('Recently added'), title('Title'), progress('Reading progress');
+  recentlyAdded('Recently added'),
+  title('Title'),
+  progress('Reading progress');
+
   const LibrarySort(this.label);
   final String label;
 }
@@ -26,12 +29,20 @@ class LibraryNotifier extends ChangeNotifier {
   bool initialized = false;
 
   List<LibraryEntry> get visibleEntries =>
-    entries.where((entry) => filter == null || entry.status == filter).toList()
-      ..sort(switch (sort) {
-        LibrarySort.recentlyAdded => (a, b) => b.createdAt.compareTo(a.createdAt),
-        LibrarySort.title => (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
-        LibrarySort.progress => (a, b) => (b.readingProgress ?? -1).compareTo(a.readingProgress ?? -1),
-      });
+      entries
+          .where((entry) => filter == null || entry.status == filter)
+          .toList()
+        ..sort(switch (sort) {
+          LibrarySort.recentlyAdded => (a, b) => b.createdAt.compareTo(
+            a.createdAt,
+          ),
+          LibrarySort.title => (a, b) => a.title.toLowerCase().compareTo(
+            b.title.toLowerCase(),
+          ),
+          LibrarySort.progress => (a, b) => (b.readingProgress ?? -1).compareTo(
+            a.readingProgress ?? -1,
+          ),
+        });
 
   void setFilter(ReadingStatus? value) {
     filter = value;
@@ -65,20 +76,28 @@ class LibraryNotifier extends ChangeNotifier {
   Future<LibraryEntry> getById(String id) => _repository.getById(id);
 
   Future<LibraryEntry?> save(LibraryEntry entry) => _mutate(() async {
-    if (entry.id.isEmpty && entry.bookId.isNotEmpty &&
+    if (entry.id.isEmpty &&
+        entry.bookId.isNotEmpty &&
         entries.any((item) => item.bookId == entry.bookId)) {
       throw const ClientException(409);
     }
-    final saved = entry.id.isEmpty ? await _repository.create(entry) : await _repository.update(entry);
-    entries = List.unmodifiable([...entries.where((item) => item.id != saved.id), saved]);
+    final saved = entry.id.isEmpty
+        ? await _repository.create(entry)
+        : await _repository.update(entry);
+    entries = List.unmodifiable([
+      ...entries.where((item) => item.id != saved.id),
+      saved,
+    ]);
     return saved;
   });
 
-  Future<bool> delete(String id) async => await _mutate(() async {
-    await _repository.delete(id);
-    entries = List.unmodifiable(entries.where((entry) => entry.id != id));
-    return true;
-  }) ?? false;
+  Future<bool> delete(String id) async =>
+      await _mutate(() async {
+        await _repository.delete(id);
+        entries = List.unmodifiable(entries.where((entry) => entry.id != id));
+        return true;
+      }) ??
+      false;
 
   Future<T?> _mutate<T>(Future<T> Function() action) async {
     if (busy) return null;
@@ -98,7 +117,8 @@ class LibraryNotifier extends ChangeNotifier {
     }
   }
 
-  void _setState() => state = entries.isEmpty ? LoadState.empty : LoadState.data;
+  void _setState() =>
+      state = entries.isEmpty ? LoadState.empty : LoadState.data;
 
   void _notify() {
     if (!_disposed) notifyListeners();

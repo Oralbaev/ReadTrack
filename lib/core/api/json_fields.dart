@@ -28,6 +28,7 @@ List<T> array<T>(Json json, String name) {
 
 DateTime? date(Json json, String name) {
   final value = field<String>(json, name);
-  return value == null ? null : DateTime.tryParse(value) ??
-      (throw FormatException(name));
+  return value == null
+      ? null
+      : DateTime.tryParse(value) ?? (throw FormatException(name));
 }

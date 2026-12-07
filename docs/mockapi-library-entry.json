@@ -1,0 +1,14 @@
+{
+  "id": "1",
+  "bookId": "OL66554W",
+  "title": "Pride and Prejudice",
+  "coverUrl": null,
+  "status": "reading",
+  "totalPages": 279,
+  "pagesRead": 50,
+  "rating": null,
+  "review": null,
+  "createdAt": "2026-01-15T00:00:00.000Z",
+  "finishedAt": null,
+  "userId": "demo-reader"
+}

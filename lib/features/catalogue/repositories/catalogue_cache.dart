@@ -6,10 +6,7 @@ import '../../../core/storage/app_files.dart' as files;
 import '../models/book_page.dart';
 
 class CatalogueCache {
-  CatalogueCache({
-    this.read = files.readText,
-    this.write = files.writeText,
-  });
+  CatalogueCache({this.read = files.readText, this.write = files.writeText});
 
   final Future<String?> Function(String) read;
   final Future<void> Function(String, String) write;
@@ -17,11 +14,14 @@ class CatalogueCache {
   Future<void> _pending = Future.value();
   static const _name = 'catalogue.json';
 
-  String _key(String query, int page, int limit) => jsonEncode([query, page, limit]);
+  String _key(String query, int page, int limit) =>
+      jsonEncode([query, page, limit]);
 
   Future<Json> _stored() async {
     final text = await read(_name);
-    return text == null ? {} : requiredField<Json>({'cache': jsonDecode(text)}, 'cache');
+    return text == null
+        ? {}
+        : requiredField<Json>({'cache': jsonDecode(text)}, 'cache');
   }
 
   Future<BookPage?> find(String query, int page, int limit) async {
@@ -47,7 +47,11 @@ class CatalogueCache {
         try {
           stored = await _stored();
         } on FormatException catch (error) {
-          log('Replacing invalid catalogue cache', name: 'storage', error: error);
+          log(
+            'Replacing invalid catalogue cache',
+            name: 'storage',
+            error: error,
+          );
           stored = {};
         }
         stored.remove(key);

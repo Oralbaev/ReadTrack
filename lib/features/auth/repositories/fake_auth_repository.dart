@@ -12,14 +12,20 @@ class FakeAuthRepository implements AuthRepository {
   static const session = UserSession(userId: 'demo-reader', email: email);
 
   @override
-  Future<UserSession?> restore() async => await _store.readToken() == _token ? session : null;
+  Future<UserSession?> restore() async =>
+      await _store.readToken() == _token ? session : null;
 
   @override
   Future<UserSession?> signIn(String address, String secret) async {
-    if (address.trim().toLowerCase() != email || secret != password) return null;
+    if (address.trim().toLowerCase() != email || secret != password) {
+      return null;
+    }
     await _store.writeToken(_token);
     return session;
   }
+
+  @override
+  Future<UserSession?> signInDemo() => signIn(email, password);
 
   @override
   Future<void> signOut() => _store.clearToken();

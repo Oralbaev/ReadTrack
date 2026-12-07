@@ -8,8 +8,11 @@ import '../models/book.dart';
 import '../repositories/book_repository.dart';
 
 class CatalogueNotifier extends ChangeNotifier {
-  CatalogueNotifier(this._repository, {this.pageSize = 4,
-    this.debounceDuration = const Duration(milliseconds: 450)});
+  CatalogueNotifier(
+    this._repository, {
+    this.pageSize = 4,
+    this.debounceDuration = const Duration(milliseconds: 450),
+  });
 
   final BookRepository _repository;
   final int pageSize;
@@ -63,11 +66,17 @@ class CatalogueNotifier extends ChangeNotifier {
 
   Future<void> _load(int generation, int page) async {
     try {
-      final result = await _repository.search(_query, page: page, limit: pageSize);
+      final result = await _repository.search(
+        _query,
+        page: page,
+        limit: pageSize,
+      );
       if (generation != _generation) return;
-      books = List.unmodifiable({
-        for (final book in [...books, ...result.books]) book.id: book,
-      }.values);
+      books = List.unmodifiable(
+        {
+          for (final book in [...books, ...result.books]) book.id: book,
+        }.values,
+      );
       cachedAt = result.cachedAt ?? cachedAt;
       hasMore = result.hasMore;
       _page = page;

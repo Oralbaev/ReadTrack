@@ -14,14 +14,21 @@ class HttpLibraryRepository implements LibraryRepository {
   Uri _uri({String? id, String? userId}) {
     final base = baseUrl;
     if (base == null) throw const ConfigurationException();
-    return Uri.https(base.authority,
-      '/${[...base.pathSegments.where((s) => s.isNotEmpty), _resource, if (id != null) Uri.encodeComponent(id)].join('/')}',
-      userId == null ? null : {'userId': userId});
+    return base.replace(
+      pathSegments: [
+        ...base.pathSegments.where((segment) => segment.isNotEmpty),
+        _resource,
+        ?id,
+      ],
+      queryParameters: userId == null ? null : {'userId': userId},
+    );
   }
 
   LibraryEntry _parse(Object? raw) {
     try {
-      return LibraryEntry.fromJson(requiredField<Json>({'entry': raw}, 'entry'));
+      return LibraryEntry.fromJson(
+        requiredField<Json>({'entry': raw}, 'entry'),
+      );
     } on FormatException catch (error) {
       throw BadResponseException(_resource, error.message);
     }
@@ -36,15 +43,16 @@ class HttpLibraryRepository implements LibraryRepository {
 
   @override
   Future<LibraryEntry> getById(String id) async =>
-    _parse(await _api.get(_uri(id: id), authorized: true));
+      _parse(await _api.get(_uri(id: id), authorized: true));
 
   @override
   Future<LibraryEntry> create(LibraryEntry entry) async =>
-    _parse(await _api.post(_uri(), entry.toJson(), authorized: true));
+      _parse(await _api.post(_uri(), entry.toJson(), authorized: true));
 
   @override
-  Future<LibraryEntry> update(LibraryEntry entry) async =>
-    _parse(await _api.put(_uri(id: entry.id), entry.toJson(), authorized: true));
+  Future<LibraryEntry> update(LibraryEntry entry) async => _parse(
+    await _api.put(_uri(id: entry.id), entry.toJson(), authorized: true),
+  );
 
   @override
   Future<void> delete(String id) => _api.delete(_uri(id: id), authorized: true);

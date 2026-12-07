@@ -14,7 +14,8 @@ class FlutterSecureStore implements SecureStore {
   @override
   Future<String?> readToken() => storage.read(key: _key);
   @override
-  Future<void> writeToken(String token) => storage.write(key: _key, value: token);
+  Future<void> writeToken(String token) =>
+      storage.write(key: _key, value: token);
   @override
   Future<void> clearToken() => storage.delete(key: _key);
 }
