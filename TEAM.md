@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | [Student name / ID] | Confirm course ownership for Auth, Catalogue, Library, Settings, Statistics, About, API, storage, tests, and releases | [Student to verify contribution details against the real Git history] |
 
-Workflow: implement and validate local milestones, review changes with the assigned team, and publish approved artifacts to the course repository. Use `git log --oneline` and `git shortlog -sne --all` for the recorded local history.
+Implement and validate local milestones, review changes with the assigned team, and publish approved artifacts to the course repository. Use `git log --oneline` and `git shortlog -sne --all` for the recorded local history.
 
 If submitted individually, confirm that arrangement with the instructor. Team allocation, actual reviews, and submission dates need confirmation from the student.
 

@@ -1,8 +1,9 @@
 # Regression trace
 
-- Reproduced with `flutter test --no-pub --reporter expanded` while opening the book form from Details and trying to save.
-- Error: `Bad state: Too many elements`.
-- First project frame: `test/widget_test.dart:120:20` at the time of the failure, in the call to `scrollUntilVisible`.
-- Cause: the default finder matched both the form scroll view and a scrollable inside a text field.
-- Fix: locate the enclosing form scroll view explicitly before scrolling to Save book.
-- Regression test: `details add returns the saved book and displays joined progress` in `test/widget_test.dart`. It exercises the saved route result, updated library entry, and catalogue/library join.
+The adaptive catalogue test reproduced a failure at exactly 600 logical pixels with enlarged text.
+
+- Flutter test failure: expected one widget with key `results-grid`, found zero.
+- First project stack frame at the time of the failure: `test/widget_test.dart:209:7`, in the grid assertion.
+- The layout builder measured width after the outer horizontal padding had subtracted 24 pixels. This made the grid activate at 624 pixels.
+- The fix moves padding inside the adaptive sliver, after it chooses the layout. The catalogue and library use the same component.
+- Regression test `catalogue adapts to wide and narrow layouts with enlarged text` checks grid mode at 600, list mode at 599, and narrow layout at 360 without overflow.
